@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Wellcome | Reuniões</title>
+    <style>
+      :root { --bg:#f4f7fb; --card:#fff; --text:#101828; --muted:#667085; --line:#e4e7ec; --primary:#245cff; --danger:#dc2626; }
+      * { box-sizing: border-box; }
+      body { margin:0; font-family: Inter, Arial, sans-serif; background:var(--bg); color:var(--text); display:none; }
+      .container { max-width:1180px; margin:28px auto; padding:0 18px; }
+      .topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+      .brand { font-size:24px; font-weight:700; }
+      .subtitle { margin:2px 0 0; color:var(--muted); font-size:14px; }
+      .layout { display:grid; grid-template-columns:1.1fr 1fr; gap:16px; }
+      .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; box-shadow:0 10px 24px rgba(16,24,40,.04); }
+      .section-title { margin:0 0 14px; font-size:18px; }
+      .form-grid,.row,.participants,ul { display:grid; gap:10px; }
+      .row { grid-template-columns:1fr 1fr; }
+      label { display:block; margin-bottom:6px; font-size:13px; color:var(--muted); }
+      input,select,textarea,button { width:100%; border-radius:10px; border:1px solid #d0d5dd; padding:10px 12px; font-size:14px; background:#fff; }
+      textarea { resize: vertical; min-height: 88px; font-family: inherit; }
+      button { border:0; background:var(--primary); color:#fff; font-weight:600; cursor:pointer; }
+      .btn-secondary { background:#344054; }
+      .btn-danger { background:var(--danger); }
+      .participant-item { display:grid; gap:8px; grid-template-columns:2fr 1fr auto; align-items:center; }
+      ul { list-style:none; margin:0; padding:0; }
+      li { border:1px solid var(--line); border-radius:12px; padding:12px; }
+      .meeting-header { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+      .actions { display:flex; gap:8px; }
+      .actions button { width:auto; padding:8px 10px; font-size:13px; }
+      .muted { color:var(--muted); font-size:14px; }
+      .stats { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:12px; }
+      .stat { border:1px solid var(--line); border-radius:12px; padding:12px; background:#fff; }
+      .stat .label { color:var(--muted); font-size:12px; }
+      .stat .value { font-size:20px; font-weight:700; margin-top:6px; }
+      .playlist-box {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 14px;
+        margin-bottom: 14px;
+        background: #f8faff;
+      }
+      .playlist-box p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+      @media (max-width:960px){ .layout { grid-template-columns:1fr; } }
+      @media (max-width:620px){ .row,.participant-item { grid-template-columns:1fr; } }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <header class="topbar">
+        <div>
+          <div class="brand">Wellcome</div>
+          <p class="subtitle">Gestão de agendamentos de reuniões</p>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <a href="/playlist.html" style="text-decoration:none;">
+            <button type="button" class="btn-secondary" style="width:auto;">Playlist de vídeos</button>
+          </a>
+          <a href="/painel-publico.html" target="_blank" style="text-decoration:none;">
+            <button type="button" class="btn-secondary" style="width:auto;">Painel público</button>
+          </a>
+          <button type="button" id="logout-btn" class="btn-danger" style="width:auto;">Sair</button>
+        </div>
+      </header>
+      <section class="stats">
+        <article class="stat"><div class="label">Reuniões totais</div><div class="value" id="total-meetings">0</div></article>
+        <article class="stat"><div class="label">Participantes hoje</div><div class="value" id="participants-today">0</div></article>
+      </section>
+      <section class="layout">
+        <article class="card">
+          <h1 class="section-title">Novo agendamento</h1>
+          <p class="muted">Cadastre data, horário e participantes.</p>
+          <form id="meeting-form" class="form-grid">
+            <input type="hidden" id="meeting-id" />
+            <div class="row">
+              <div><label for="date">Data início</label><input id="date" type="date" required /></div>
+              <div><label for="time">Horário início</label><input id="time" type="time" required /></div>
+            </div>
+            <div class="row">
+              <div><label for="end-date">Data fim</label><input id="end-date" type="date" required /></div>
+              <div><label for="end-time">Horário fim</label><input id="end-time" type="time" required /></div>
+            </div>
+            <h2 class="section-title" style="font-size:16px; margin:6px 0 0;">Participantes</h2>
+            <div id="participants" class="participants"></div>
+            <button type="button" id="add-participant" class="btn-secondary">+ Adicionar participante</button>
+            <button type="submit">Salvar agendamento</button>
+          </form>
+        </article>
+        <article class="card">
+          <h2 class="section-title">Playlist da tela pública</h2>
+          <div class="playlist-box">
+            <strong>Modo sem reuniões: playlist local</strong>
+            <p>Gerencie uploads de vídeos na tela "Playlist de vídeos". Quando não houver reuniões, o painel toca em carrossel contínuo.</p>
+          </div>
+          <h2 class="section-title">Próximas reuniões</h2>
+          <ul id="meeting-list"></ul>
+        </article>
+      </section>
+    </main>
+
+    <script type="module" src="/client/main.js"></script>
+  </body>
+</html>

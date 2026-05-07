@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Playlist | Inviolável</title>
+    <style>
+      :root { --bg:#f4f7fb; --card:#fff; --text:#101828; --muted:#667085; --line:#e4e7ec; --primary:#245cff; --danger:#dc2626; }
+      * { box-sizing: border-box; }
+      body { margin:0; font-family: Inter, Arial, sans-serif; background:var(--bg); color:var(--text); display:none; }
+      .container { max-width: 1100px; margin: 28px auto; padding: 0 18px; }
+      .topbar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; }
+      .brand { font-size:24px; font-weight:700; }
+      .subtitle { margin:2px 0 0; color:var(--muted); font-size:14px; }
+      .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; box-shadow:0 10px 24px rgba(16,24,40,.04); }
+      .upload-row { display:grid; grid-template-columns: 1fr auto; gap:10px; align-items:end; }
+      input, button { width:100%; border-radius:10px; border:1px solid #d0d5dd; padding:10px 12px; font-size:14px; background:#fff; }
+      button { border:0; background:var(--primary); color:#fff; font-weight:600; cursor:pointer; width:auto; }
+      .btn-danger { background: var(--danger); }
+      ul { list-style:none; padding:0; margin:14px 0 0; display:grid; gap:10px; }
+      li { border:1px solid var(--line); border-radius:12px; padding:12px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+      .meta { color: var(--muted); font-size: 13px; margin-top: 4px; }
+      .actions { display:flex; gap:8px; }
+      a { color: var(--primary); text-decoration:none; font-weight:600; }
+      .empty { color: var(--muted); }
+      @media (max-width: 700px) {
+        .upload-row { grid-template-columns: 1fr; }
+        li { flex-direction: column; align-items: flex-start; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <header class="topbar">
+        <div>
+          <div class="brand">Playlist de vídeos</div>
+          <p class="subtitle">Uploads para tocar no painel público quando não houver reuniões</p>
+        </div>
+        <div class="actions">
+          <a href="/">Voltar para Home</a>
+        </div>
+      </header>
+
+      <section class="card">
+        <form id="upload-form" class="upload-row">
+          <input id="video-file" type="file" accept="video/*" required />
+          <button type="submit">Enviar vídeo</button>
+        </form>
+        <ul id="playlist-list"></ul>
+      </section>
+    </main>
+    <script type="module" src="/client/playlist.js"></script>
+  </body>
+</html>

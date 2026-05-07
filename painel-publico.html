@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Inviolável | Painel Público</title>
+    <style>
+      :root {
+        --bg: #0a0a0c;
+        --bg-soft: #17171b;
+        --panel: rgba(255, 255, 255, 0.94);
+        --line: #d7e2f7;
+        --text: #1a1a1f;
+        --muted: #5f636d;
+        --accent: #232323;
+        --accent-soft: #f1f1f3;
+      }
+      * { box-sizing: border-box; }
+      .hidden { display: none !important; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: Inter, Arial, sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at 12% 14%, #4a4a4a55 0%, transparent 34%),
+          radial-gradient(circle at 85% 80%, #6e6e6e33 0%, transparent 36%),
+          linear-gradient(150deg, var(--bg) 0%, var(--bg-soft) 55%, #232329 100%),
+          var(--bg);
+        display: grid;
+        place-items: center;
+        padding: 20px;
+      }
+      .tv {
+        width: min(1720px, 96vw);
+        background: var(--panel);
+        border: 1px solid #f4f7ff;
+        border-radius: 28px;
+        padding: 28px;
+        box-shadow: none;
+        backdrop-filter: blur(8px);
+      }
+      .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 22px;
+        gap: 16px;
+      }
+      .brand {
+        width: min(980px, 78vw);
+        height: 170px;
+        display: flex;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+      }
+      .lock-logo {
+        width: 150px;
+        height: 150px;
+        margin-left: 40px;
+        display: grid;
+        place-items: center;
+        border-radius: 24px;
+        background: linear-gradient(145deg, #ffffff 0%, #f0f4fb 100%);
+        box-shadow: none;
+      }
+      .lock-logo svg {
+        width: 96px;
+        height: 96px;
+        fill: #111111;
+      }
+      .clock {
+        font-size: 46.2px;
+        font-weight: 800;
+        background: linear-gradient(145deg, #ffffff 0%, #f0f0f3 100%);
+        border: 1px solid #d6d6de;
+        border-radius: 16px;
+        padding: 13.2px 24.2px;
+        line-height: 1;
+        letter-spacing: 0.05em;
+        color: #202027;
+        box-shadow:
+          0 10px 24px rgba(0, 0, 0, 0.16),
+          inset 0 1px 0 #fff;
+      }
+      .welcome {
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        width: calc(100% - 60px);
+        max-width: calc(100% - 60px);
+        margin: 0 auto;
+        padding: 30px 34px;
+        background:
+          linear-gradient(130deg, #ffffff 0%, #f7f7f9 52%, #f0f0f2 100%);
+        box-shadow: 0 14px 30px rgba(0, 0, 0, 0.12);
+        position: relative;
+        overflow: hidden;
+      }
+      .welcome::after {
+        content: "";
+        position: absolute;
+        inset: auto -90px -120px auto;
+        width: 380px;
+        height: 380px;
+        background: radial-gradient(circle, #4b4b4b2e 0%, transparent 66%);
+        pointer-events: none;
+      }
+      .welcome h1 {
+        margin: 0;
+        font-size: clamp(54px, 6vw, 92px);
+        letter-spacing: -0.02em;
+        text-align: center;
+        text-transform: uppercase;
+      }
+      .welcome p {
+        margin: 10px 0 0;
+        text-align: center;
+        font-size: clamp(18px, 2vw, 28px);
+        color: var(--muted);
+        font-weight: 600;
+      }
+      .idle-media {
+        margin-top: 16px;
+        border: 1px solid #d7d7de;
+        border-radius: 22px;
+        overflow: hidden;
+        background: #020817;
+        box-shadow: none;
+        min-height: 360px;
+        position: relative;
+      }
+      .idle-media.hidden {
+        display: none;
+      }
+      .idle-media video {
+        width: 100%;
+        height: 100%;
+        max-height: 58vh;
+        display: block;
+        object-fit: cover;
+      }
+      .idle-fallback {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        text-align: center;
+        color: #ececef;
+        background: linear-gradient(145deg, #111114 0%, #24242b 100%);
+        font-size: clamp(24px, 2.4vw, 40px);
+        font-weight: 700;
+      }
+      .hide-when-idle.hidden {
+        display: none;
+      }
+      .strip {
+        margin-top: 16px;
+        border: 1px solid #d7d7de;
+        border-radius: 16px;
+        background: linear-gradient(130deg, var(--accent-soft) 0%, #ffffff 100%);
+        overflow: hidden;
+        box-shadow: none;
+      }
+      .strip-text {
+        font-size: clamp(30px, 3vw, 50px);
+        font-weight: 800;
+        color: var(--accent);
+        padding: 16px 26px;
+        text-align: center;
+        white-space: nowrap;
+        letter-spacing: 0.01em;
+      }
+      .strip-text.moving {
+        width: max-content;
+        padding-left: 100%;
+        animation: slide 18s linear infinite;
+      }
+      @keyframes slide {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-100%); }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="tv">
+      <header class="top">
+        <div class="brand">
+          <div class="lock-logo" aria-label="Inviolável">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M17 8h-1V6a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2Zm-7-2a2 2 0 1 1 4 0v2h-4V6Zm3 9.73V18h-2v-2.27a2 2 0 1 1 2 0Z"/>
+            </svg>
+          </div>
+        </div>
+        <div id="clock" class="clock">--:--:--</div>
+      </header>
+
+      <section id="welcome-section" class="welcome hide-when-idle">
+        <h1 id="title">Bem-vindo!</h1>
+        <p>Recepção e Segurança Inteligente</p>
+      </section>
+
+      <section id="idle-media" class="idle-media hidden" data-video-src="/video-institucional.mp4">
+        <video id="idle-video" autoplay muted playsinline></video>
+        <div id="idle-fallback" class="idle-fallback hidden">
+          Sem reuniões no momento.
+        </div>
+      </section>
+
+      <section id="strip-section" class="strip hide-when-idle">
+        <div id="strip-text" class="strip-text">Sem clientes para recepcionar no momento.</div>
+      </section>
+
+    </main>
+
+    <script type="module" src="/client/painel-publico.js"></script>
+  </body>
+</html>

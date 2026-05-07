@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wellcome | Reuniões</title>
+    <style>
+      :root {
+        --bg: #f4f7fb;
+        --card: #ffffff;
+        --text: #101828;
+        --muted: #667085;
+        --line: #e4e7ec;
+        --primary: #245cff;
+        --danger: #dc2626;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: Inter, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+      .container {
+        max-width: 1180px;
+        margin: 28px auto;
+        padding: 0 18px;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+      }
+      .brand { font-size: 24px; font-weight: 700; }
+      .subtitle { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+      .layout {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        gap: 16px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 18px;
+        box-shadow: 0 10px 24px rgba(16, 24, 40, 0.04);
+      }
+      .section-title { margin: 0 0 14px; font-size: 18px; }
+      .form-grid, .row, .participants, ul {
+        display: grid;
+        gap: 10px;
+      }
+      .row { grid-template-columns: 1fr 1fr; }
+      label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      input, select, button {
+        width: 100%;
+        border-radius: 10px;
+        border: 1px solid #d0d5dd;
+        padding: 10px 12px;
+        font-size: 14px;
+        background: #fff;
+      }
+      button {
+        border: 0;
+        background: var(--primary);
+        color: #fff;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .btn-secondary { background: #344054; }
+      .btn-danger { background: var(--danger); }
+      .participant-item {
+        display: grid;
+        gap: 8px;
+        grid-template-columns: 2fr 1fr auto;
+        align-items: center;
+      }
+      ul { list-style: none; margin: 0; padding: 0; }
+      li {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px;
+      }
+      .meeting-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+      .actions { display: flex; gap: 8px; }
+      .actions button { width: auto; padding: 8px 10px; font-size: 13px; }
+      .muted { color: var(--muted); font-size: 14px; }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .stat {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px;
+      }
+      .stat .label { color: var(--muted); font-size: 12px; }
+      .stat .value { font-size: 20px; font-weight: 700; margin-top: 6px; }
+      @media (max-width: 960px) {
+        .layout { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 620px) {
+        .row, .participant-item { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <header class="topbar">
+        <div>
+          <div class="brand">Wellcome</div>
+          <p class="subtitle">Gestão de agendamentos de reuniões</p>
+        </div>
+        <button type="button" id="logout-btn" class="btn-danger" style="width:auto;">Sair</button>
+      </header>
+
+      <section class="stats">
+        <article class="stat">
+          <div class="label">Reuniões totais</div>
+          <div class="value" id="total-meetings">0</div>
+        </article>
+        <article class="stat">
+          <div class="label">Participantes hoje</div>
+          <div class="value" id="participants-today">0</div>
+        </article>
+      </section>
+
+      <section class="layout">
+        <article class="card">
+          <h1 class="section-title">Novo agendamento</h1>
+          <p class="muted">Cadastre data, horário e participantes.</p>
+          <form id="meeting-form" class="form-grid">
+            <input type="hidden" id="meeting-id" />
+            <div class="row">
+              <div>
+                <label for="date">Data</label>
+                <input id="date" type="date" required />
+              </div>
+              <div>
+                <label for="time">Horário</label>
+                <input id="time" type="time" required />
+              </div>
+            </div>
+
+            <h2 class="section-title" style="font-size:16px; margin:6px 0 0;">Participantes</h2>
+            <div id="participants" class="participants"></div>
+            <button type="button" id="add-participant" class="btn-secondary">+ Adicionar participante</button>
+            <button type="submit">Salvar agendamento</button>
+          </form>
+        </article>
+
+        <article class="card">
+          <h2 class="section-title">Próximas reuniões</h2>
+          <ul id="meeting-list"></ul>
+        </article>
+      </section>
+    </main>
+
+    <script>
+      const form = document.getElementById("meeting-form");
+      const meetingIdInput = document.getElementById("meeting-id");
+      const dateInput = document.getElementById("date");
+      const timeInput = document.getElementById("time");
+      const participantsContainer = document.getElementById("participants");
+      const meetingList = document.getElementById("meeting-list");
+      const addParticipantButton = document.getElementById("add-participant");
+      const logoutButton = document.getElementById("logout-btn");
+      const totalMeetingsLabel = document.getElementById("total-meetings");
+      const participantsTodayLabel = document.getElementById("participants-today");
+
+      function addParticipantRow(participant = { name: "", isClient: false }) {
+        const wrapper = document.createElement("div");
+        wrapper.className = "participant-item";
+
+        wrapper.innerHTML = `
+          <input type="text" placeholder="Nome do participante" value="${participant.name}" />
+          <select>
+            <option value="false" ${
+              participant.isClient ? "" : "selected"
+            }>Não cliente</option>
+            <option value="true" ${
+              participant.isClient ? "selected" : ""
+            }>Cliente</option>
+          </select>
+          <button type="button" class="btn-danger">Remover</button>
+        `;
+
+        wrapper.querySelector("button").addEventListener("click", () => {
+          wrapper.remove();
+        });
+
+        participantsContainer.appendChild(wrapper);
+      }
+
+      function collectParticipants() {
+        return [...participantsContainer.querySelectorAll(".participant-item")]
+          .map((item) => {
+            const name = item.querySelector("input").value.trim();
+            const isClient = item.querySelector("select").value === "true";
+            return { name, isClient };
+          })
+          .filter((participant) => participant.name);
+      }
+
+      function resetForm() {
+        meetingIdInput.value = "";
+        form.reset();
+        participantsContainer.innerHTML = "";
+        addParticipantRow();
+      }
+
+      async function loadMeetings() {
+        const response = await fetch("/api/meetings");
+        const meetings = await response.json();
+        const today = new Date().toISOString().slice(0, 10);
+
+        totalMeetingsLabel.textContent = String(meetings.length);
+        participantsTodayLabel.textContent = String(
+          meetings
+            .filter((meeting) => meeting.date === today)
+            .reduce((acc, meeting) => acc + meeting.participants.length, 0)
+        );
+
+        meetingList.innerHTML = "";
+        if (meetings.length === 0) {
+          meetingList.innerHTML = "<li>Nenhuma reunião cadastrada.</li>";
+          return;
+        }
+
+        meetings.forEach((meeting) => {
+          const li = document.createElement("li");
+          const participantsText = meeting.participants
+            .map((p) => `${p.name} (${p.isClient ? "Cliente" : "Não cliente"})`)
+            .join(", ");
+
+          li.innerHTML = `
+            <div class="meeting-header">
+              <strong>${meeting.date} às ${meeting.time}</strong>
+              <div class="actions">
+                <button type="button" class="btn-secondary edit-btn">Editar</button>
+                <button type="button" class="btn-danger delete-btn">Excluir</button>
+              </div>
+            </div>
+            <p class="muted">${participantsText}</p>
+          `;
+
+          li.querySelector(".edit-btn").addEventListener("click", () => {
+            meetingIdInput.value = meeting.id;
+            dateInput.value = meeting.date;
+            timeInput.value = meeting.time;
+            participantsContainer.innerHTML = "";
+            meeting.participants.forEach((participant) =>
+              addParticipantRow(participant)
+            );
+          });
+
+          li.querySelector(".delete-btn").addEventListener("click", async () => {
+            await fetch(`/api/meetings/${meeting.id}`, { method: "DELETE" });
+            await loadMeetings();
+          });
+
+          meetingList.appendChild(li);
+        });
+      }
+
+      addParticipantButton.addEventListener("click", () => addParticipantRow());
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const participants = collectParticipants();
+
+        if (participants.length === 0) {
+          alert("Adicione ao menos 1 participante.");
+          return;
+        }
+
+        const payload = {
+          date: dateInput.value,
+          time: timeInput.value,
+          participants,
+        };
+
+        const meetingId = meetingIdInput.value;
+        const method = meetingId ? "PUT" : "POST";
+        const endpoint = meetingId
+          ? `/api/meetings/${meetingId}`
+          : "/api/meetings";
+
+        const response = await fetch(endpoint, {
+          method,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        if (!response.ok) {
+          const error = await response.json();
+          alert(error.error || "Erro ao salvar reunião.");
+          return;
+        }
+
+        resetForm();
+        await loadMeetings();
+      });
+
+      logoutButton.addEventListener("click", async () => {
+        await fetch("/logout", { method: "POST" });
+        window.location.href = "/login";
+      });
+
+      resetForm();
+      loadMeetings();
+    </script>
+  </body>
+</html>
