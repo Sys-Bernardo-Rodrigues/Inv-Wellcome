@@ -13,7 +13,12 @@ const LOGIN_USER = process.env.LOGIN_USER || "admin";
 const LOGIN_PASSWORD = process.env.LOGIN_PASSWORD || "123456";
 const AUTH_COOKIE_NAME = "inv_session";
 const AUTH_COOKIE_VALUE = process.env.AUTH_COOKIE_VALUE || crypto.randomUUID();
+const LOGIN_GUARD_ENABLED = process.env.LOGIN_GUARD_ENABLED === "true";
+const SESSION_MAX_AGE_SECONDS = Number(process.env.SESSION_MAX_AGE_SECONDS || 60 * 60 * 12);
+const LOGIN_MAX_ATTEMPTS = Number(process.env.LOGIN_MAX_ATTEMPTS || 5);
+const LOGIN_LOCK_MINUTES = Number(process.env.LOGIN_LOCK_MINUTES || 15);
 const uploadDirectory = path.resolve(__dirname, "..", "uploads", "playlist");
+const loginAttempts = new Map();
 
 fs.mkdirSync(uploadDirectory, { recursive: true });
 
@@ -54,17 +59,67 @@ function requireAuth(req, res, next) {
   next();
 }
 
+function getClientKey(req) {
+  const forwardedFor = req.headers["x-forwarded-for"];
+  if (typeof forwardedFor === "string" && forwardedFor.length > 0) {
+    return forwardedFor.split(",")[0].trim();
+  }
+  return req.ip || req.connection?.remoteAddress || "unknown";
+}
+
+function isLoginLocked(clientKey) {
+  const state = loginAttempts.get(clientKey);
+  if (!state?.lockedUntil) return null;
+  if (Date.now() >= state.lockedUntil) {
+    loginAttempts.delete(clientKey);
+    return null;
+  }
+  return state;
+}
+
+function registerLoginFailure(clientKey) {
+  const now = Date.now();
+  const state = loginAttempts.get(clientKey) || { failures: 0, lockedUntil: 0 };
+  state.failures += 1;
+  if (state.failures >= LOGIN_MAX_ATTEMPTS) {
+    state.lockedUntil = now + LOGIN_LOCK_MINUTES * 60 * 1000;
+    state.failures = 0;
+  }
+  loginAttempts.set(clientKey, state);
+}
+
 function handleLogin(req, res) {
+  const clientKey = getClientKey(req);
+  if (LOGIN_GUARD_ENABLED) {
+    const lockedState = isLoginLocked(clientKey);
+    if (lockedState) {
+      const retryAfterSeconds = Math.ceil((lockedState.lockedUntil - Date.now()) / 1000);
+      res.setHeader("Retry-After", String(retryAfterSeconds));
+      return res.status(429).json({
+        error: `Muitas tentativas. Tente novamente em ${Math.ceil(retryAfterSeconds / 60)} minuto(s).`,
+        retry_after_seconds: retryAfterSeconds,
+      });
+    }
+  }
+
   const { username, password } = req.body;
   if (username !== LOGIN_USER || password !== LOGIN_PASSWORD) {
+    if (LOGIN_GUARD_ENABLED) {
+      registerLoginFailure(clientKey);
+    }
     return res.status(401).json({ error: "Usuário ou senha inválidos." });
   }
+
+  if (LOGIN_GUARD_ENABLED) {
+    loginAttempts.delete(clientKey);
+  }
+  const isSecure = req.secure || req.headers["x-forwarded-proto"] === "https";
 
   res.setHeader(
     "Set-Cookie",
     `${AUTH_COOKIE_NAME}=${encodeURIComponent(
       AUTH_COOKIE_VALUE
-    )}; HttpOnly; Path=/; SameSite=Lax`
+    )}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${SESSION_MAX_AGE_SECONDS}${isSecure ? "; Secure" : ""}`
   );
   return res.json({ message: "Login realizado com sucesso." });
 }
@@ -79,6 +134,7 @@ function handleLogout(_req, res) {
 
 app.post("/api/auth/login", handleLogin);
 app.post("/login", handleLogin);
+app.get("/login", (_req, res) => res.redirect("/login.html"));
 
 app.post("/api/auth/logout", handleLogout);
 app.post("/logout", handleLogout);

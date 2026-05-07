@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Wellcome | Login</title>
+    <title>Welcome | Login</title>
     <style>
       * { box-sizing: border-box; }
       body {
@@ -61,7 +61,7 @@
   </head>
   <body>
     <main class="card">
-      <h1>Wellcome</h1>
+      <h1>Welcome</h1>
       <p class="subtitle">Entre para acessar o painel de reuniões</p>
       <form id="login-form">
         <input id="username" name="username" type="text" placeholder="Usuário" required />
@@ -90,15 +90,28 @@
           password: document.getElementById("password").value,
         };
 
-        const response = await fetch("/login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
+        let response;
+        try {
+          response = await fetch("/api/auth/login", {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+        } catch (_error) {
+          errorLabel.textContent = "Servidor indisponível. Tente novamente.";
+          return;
+        }
 
         if (!response.ok) {
-          const data = await response.json();
-          errorLabel.textContent = data.error || "Falha ao autenticar.";
+          let message = "Falha ao autenticar.";
+          try {
+            const data = await response.json();
+            message = data.error || message;
+          } catch (_error) {
+            // Mantém mensagem padrão para respostas sem JSON.
+          }
+          errorLabel.textContent = message;
           return;
         }
 

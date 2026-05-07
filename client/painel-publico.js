@@ -8,16 +8,22 @@ const idleVideoEl = document.getElementById("idle-video");
 const idleFallbackEl = document.getElementById("idle-fallback");
 let playlistVideos = [];
 let playlistIndex = 0;
+let isIdleModeActive = null;
 
 function playCurrentPlaylistVideo() {
   if (!idleVideoEl || playlistVideos.length === 0) return;
   const current = playlistVideos[playlistIndex];
-  idleVideoEl.src = current.public_url;
+  const currentSrcPath = idleVideoEl.getAttribute("src") || "";
+  if (currentSrcPath !== current.public_url) {
+    idleVideoEl.src = current.public_url;
+  }
   idleVideoEl.classList.remove("hidden");
   idleFallbackEl?.classList.add("hidden");
-  idleVideoEl.play().catch(() => {
-    idleFallbackEl?.classList.remove("hidden");
-  });
+  if (idleVideoEl.paused) {
+    idleVideoEl.play().catch(() => {
+      idleFallbackEl?.classList.remove("hidden");
+    });
+  }
 }
 
 function nextPlaylistVideo() {
@@ -39,6 +45,14 @@ async function refreshPlaylist() {
 }
 
 function setIdleLayout(isIdle) {
+  if (isIdleModeActive === isIdle) {
+    if (isIdle && playlistVideos.length > 0) {
+      playCurrentPlaylistVideo();
+    }
+    return;
+  }
+  isIdleModeActive = isIdle;
+
   welcomeSectionEl?.classList.toggle("hidden", isIdle);
   stripSectionEl?.classList.toggle("hidden", isIdle);
   idleMediaEl?.classList.toggle("hidden", !isIdle);
